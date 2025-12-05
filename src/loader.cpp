@@ -1,11 +1,19 @@
 #include "../include/loader.h"
 #include <iostream>
 
+#ifdef _WIN32
+#include <windows.h>
+#define DLOPEN(path) LoadLibraryA(path)
+#define DLSYM(handle, sym) GetProcAddress((HMODULE)handle, sym)
+#define DLCLOSE(handle) FreeLibrary((HMODULE)handle)
+#define DLERROR() "Windows error"
+#else
 #include <dlfcn.h>
 #define DLOPEN(path) dlopen(path, RTLD_LAZY)
 #define DLSYM(handle, sym) dlsym(handle, sym)
 #define DLCLOSE(handle) dlclose(handle)
 #define DLERROR() dlerror()
+#endif
 
 LibraryLoader::LibraryLoader() : libraryHandle(nullptr) {}
 
@@ -22,7 +30,7 @@ bool LibraryLoader::loadLibrary(const char* libraryName) {
         return false;
     }
 
-    fillFunc = reinterpret_cast<FillFunction>(reinterpret_cast<void*>(DLSYM(libraryHandle, "fillArray")));
+    fillFunc = (FillFunction)DLSYM(libraryHandle, "fillArray");
     if (!fillFunc) fillFunc = (FillFunction)DLSYM(libraryHandle, "fillMatrix");
 
     processFunc = (ProcessFunction)DLSYM(libraryHandle, "findSumOfMinNegative");

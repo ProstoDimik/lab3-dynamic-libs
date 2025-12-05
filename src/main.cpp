@@ -2,8 +2,13 @@
 #include <cstdlib>
 #include "../include/loader.h"
 
+#ifdef _WIN32
+#define ARRAY_LIB "array_lib.dll"
+#define MATRIX_LIB "matrix_lib.dll"
+#else
 #define ARRAY_LIB "./libarray_lib.so"
 #define MATRIX_LIB "./libmatrix_lib.so"
+#endif
 
 void workWithArray() {
     LibraryLoader loader;
