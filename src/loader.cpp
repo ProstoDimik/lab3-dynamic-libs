@@ -1,11 +1,11 @@
 #include "../include/loader.h"
 #include <iostream>
 
-#include <dlfcn.h>
-#define DLOPEN(path) dlopen(path, RTLD_LAZY)
-#define DLSYM(handle, sym) dlsym(handle, sym)
-#define DLCLOSE(handle) dlclose(handle)
-#define DLERROR() dlerror()
+#include <windows.h>
+#define DLOPEN(path) LoadLibraryA(path)
+#define DLSYM(handle, sym) GetProcAddress((HMODULE)handle, sym)
+#define DLCLOSE(handle) FreeLibrary((HMODULE)handle)
+#define DLERROR() "Windows error"
 
 LibraryLoader::LibraryLoader() : libraryHandle(nullptr) {}
 
